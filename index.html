@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מתן דם ומרכיביו במלר"ד – הדרכה קלינית</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            blue: '#1e3a8a',
+                            lightblue: '#3b82f6',
+                            red: '#dc2626',
+                            lightred: '#fee2e2',
+                            teal: '#0d9488',
+                            gray: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap');
+        body { font-family: 'Assistant', sans-serif; background-color: #f1f5f9; }
+        .smooth-transition { transition: all 0.3s ease; }
+        .pulse-red { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+<div id="app" class="min-h-screen flex flex-col">
+    
+    <header class="bg-medical-blue text-white shadow-md sticky top-0 z-50 no-print">
+        <div class="container mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid flex fa-droplet text-red-500 text-2xl animate-bounce"></i>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">מתן דם ומרכיביו במלר"ד</h1>
+                    <p class="text-xs text-slate-300">למידה בטוחה, מקצועית ומבוססת נוהל</p>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-64 flex flex-col items-end gap-1">
+                <div class="flex justify-between w-full text-xs text-slate-200">
+                    <span>שלום, <span class="font-semibold">{{ userName }}</span></span>
+                    <span>התקדמות קורס: {{ overallProgress }}%</span>
+                </div>
+                <div class="w-full bg-blue-900 rounded-full h-2.5 overflow-hidden">
+                    <div class="bg-medical-red h-2.5 smooth-transition" :style="{ width: overallProgress + '%' }"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-6xl">
+        
+        <section v-if="currentModule === 'home'" class="space-y-6 no-print">
+            <div class="relative bg-gradient-to-r from-medical-blue to-blue-800 text-white rounded-2xl overflow-hidden shadow-xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-4 max-w-xl z-10">
+                    <span class="bg-medical-red text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">למידה קלינית מותאמת מלר"ד</span>
+                    <h2 class="text-3xl md:text-5xl font-bold leading-tight">מתן דם ומרכיביו במלר"ד – הדרכה קלינית לאחיות</h2>
+                    <p class="text-slate-200 text-lg">סביבת למידה אינטראקטיבית, מבוססת גיימיפיקציה וסימולציות אמת לרענון, הכשרה והכנה לאקרדיטציה.</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button @click="setModule(1)" class="bg-medical-red hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg smooth-transition transform hover:-translate-y-0.5">התחל למידה <i class="fa-solid fa-play mr-2"></i></button>
+                        <button @click="setModule(6)" class="bg-white text-medical-blue hover:bg-slate-100 font-bold px-6 py-3 rounded-xl shadow-lg smooth-transition">סימולציות קליניות <i class="fa-solid fa-stethoscopes mr-2"></i></button>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 flex justify-center relative">
+                    <div class="w-48 h-48 rounded-full bg-blue-700/50 flex items-center justify-center border-4 border-white/20 animate-pulse">
+                        <i class="fa-solid fa-heart-pulse text-7xl text-red-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100"><i class="fa-solid fa-user-plus text-medical-blue text-2xl mb-2"></i><h4 class="font-bold text-sm">אחיות חדשות במלר"ד</h4></div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100"><i class="fa-solid fa-graduation-cap text-medical-blue text-2xl mb-2"></i><h4 class="font-bold text-sm">סטודנטים לסיעוד</h4></div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100"><i class="fa-solid fa-arrows-rotate text-medical-blue text-2xl mb-2"></i><h4 class="font-bold text-sm">ריענון אחיות ותיקות</h4></div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100"><i class="fa-solid fa-award text-medical-blue text-2xl mb-2"></i><h4 class="font-bold text-sm">הכנה לאקרדיטציה</h4></div>
+            </div>
+
+            <h3 class="text-xl font-bold border-r-4 border-medical-blue pr-2 mt-8">מפת מודולים וניהול למידה</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div v-for="mod in modulesList" :key="mod.id" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-md smooth-transition">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold text-slate-400">מודול {{ mod.id }}</span>
+                            <span :class="completedModules.includes(mod.id) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'" class="text-xs px-2 py-0.5 rounded-full font-medium">
+                                {{ completedModules.includes(mod.id) ? 'הושלם' : 'טרם הושלם' }}
+                            </span>
+                        </div>
+                        <h4 class="text-lg font-bold text-medical-blue mb-1">{{ mod.title }}</h4>
+                        <p class="text-sm text-slate-500">{{ mod.desc }}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 border-t border-slate-100 flex justify-between items-center">
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-clock ml-1"></i>{{ mod.time }}</span>
+                        <button @click="setModule(mod.id)" class="text-sm font-bold text-medical-blue hover:text-medical-red flex items-center gap-1">כניסה למודול <i class="fa-solid fa-chevron-left text-xs"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-xl p-6 shadow-md mt-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                    <div>
+                        <h4 class="text-lg font-bold text-amber-400"><i class="fa-solid fa-chart-line mr-2"></i>לוח בקרה למנהלת הסיעוד והדרכה (Dashboard)</h4>
+                        <p class="text-xs text-slate-300">סטטיסטיקות מחלקתיות ואינטגרציית בקרה בזמן אמת</p>
+                    </div>
+                    <button @click="exportToPDF" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 smooth-transition"><i class="fa-solid fa-file-pdf"></i> ייצוא דוח מחלקתי</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-slate-800 p-3 rounded-lg"><p class="text-2xl font-bold text-emerald-400">94%</p><p class="text-xs text-slate-400">הצלחה במבחן מסכם</p></div>
+                    <div class="bg-slate-800 p-3 rounded-lg"><p class="text-2xl font-bold text-blue-400">42</p><p class="text-xs text-slate-400">אחיות מוסמכות החודש</p></div>
+                    <div class="bg-slate-800 p-3 rounded-lg"><p class="text-2xl font-bold text-amber-400">0</p><p class="text-xs text-slate-400">חריגות זיהוי כפול בבקרות</p></div>
+                    <div class="bg-slate-800 p-3 rounded-lg"><p class="text-2xl font-bold text-red-400">12 דק'</p><p class="text-xs text-slate-400">ממוצע מתן דם דחוף</p></div>
+                </div>
+            </div>
+        </section>
+
+        <div v-if="currentModule !== 'home'" class="no-print">
+            <div class="flex justify-between items-center mb-6 bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                <button @click="setModule('home')" class="text-medical-blue hover:text-medical-red font-bold flex items-center gap-2 smooth-transition">
+                    <i class="fa-solid fa-arrow-right"></i> חזרה לתפריט הראשי
+                </button>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-bold bg-medical-blue/10 text-medical-blue px-3 py-1 rounded-full">מודול {{ currentModule }} מתוך 10</span>
+                    <button v-if="!completedModules.includes(currentModule)" @click="markAsCompleted(currentModule)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg smooth-transition">
+                        סמן מודול כהושלם <i class="fa-solid fa-check mr-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <section v-if="currentModule === 1" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 1: הכרת נוהל מתן דם הארצי במלר"ד</h2>
+                <p class="text-slate-500 text-sm mb-6">עייני בלשוניות מטה לסקירת עקרונות הברזל של משרד הבריאות למניעת אסונות עירוי.</p>
+                
+                <div class="flex flex-wrap border-b border-slate-200 gap-1 mb-4">
+                    <button v-for="(tab, index) in m1Tabs" :key="index" @click="m1ActiveTab = index" :class="m1ActiveTab === index ? 'border-medical-blue text-medical-blue font-bold border-b-2' : 'border-transparent text-slate-500 hover:text-slate-800'" class="py-2 px-4 text-sm smooth-transition">
+                        {{ tab.title }}
+                    </button>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-h-[180px]">
+                    <h4 class="font-bold text-md mb-2 text-medical-blue">{{ m1Tabs[m1ActiveTab].title }}</h4>
+                    <p class="text-sm leading-relaxed whitespace-pre-line text-slate-700">{{ m1Tabs[m1ActiveTab].content }}</p>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mt-8 mb-4 border-r-4 border-medical-red pr-2">חלוקת תחומי אחריות ובעלי תפקידים במלר"ד</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <button v-for="role in m1Roles" :key="role.name" @click="m1SelectedRole = role" :class="m1SelectedRole.name === role.name ? 'bg-medical-blue text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="p-4 rounded-xl font-bold smooth-transition text-center flex flex-col items-center justify-center gap-2">
+                        <i :class="role.icon" class="text-xl"></i>
+                        <span>{{ role.name }}</span>
+                    </button>
+                </div>
+                <div v-if="m1SelectedRole" class="mt-4 bg-blue-50 border-r-4 border-medical-blue p-4 rounded-l-xl animate-fadeIn">
+                    <h5 class="font-bold text-medical-blue mb-1">תחומי אחריות - {{ m1SelectedRole.name }}:</h5>
+                    <ul class="list-disc list-inside text-sm text-slate-700 space-y-1">
+                        <li v-for="resp in m1SelectedRole.resps">{{ resp }}</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 2" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 2: תמצית הנוהל – ציר הזמן הקליני</h2>
+                <p class="text-slate-500 text-sm mb-6">אינפוגרפיקה מובנית משלב ההוראה ועד שלב סיום הטיפול במחלקה לרפואה דחופה.</p>
+                
+                <div class="relative border-r-2 border-dashed border-medical-blue/40 mr-4 md:mr-8 space-y-6">
+                    <div v-for="(step, i) in m2Steps" :key="i" class="relative pr-6">
+                        <div class="absolute -right-[9px] top-1.5 w-4 h-4 rounded-full bg-medical-red border-4 border-white shadow"></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 hover:bg-slate-100/70 smooth-transition">
+                            <span class="text-xs font-bold text-medical-blue">שלב {{ i+1 }}</span>
+                            <h4 class="font-bold text-slate-800 text-md mb-1">{{ step.title }}</h4>
+                            <p class="text-sm text-slate-600">{{ step.desc }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 3" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 3: אלגוריתם אינטראקטיבי לקבלת החלטות</h2>
+                <p class="text-slate-500 text-sm mb-6">התקדמי בשאלות כדי לוודא שאת פועלת על פי חוקי הבטיחות הנוקשים.</p>
+                
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center max-w-lg mx-auto space-y-4">
+                    <div class="w-12 h-12 bg-medical-blue/10 text-medical-blue rounded-full flex items-center justify-center mx-auto text-xl font-bold">
+                        {{ m3Step }}
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">{{ m3Questions[m3Step-1].q }}</h3>
+                    
+                    <div v-if="!m3StopState && !m3SuccessState" class="flex justify-center gap-3">
+                        <button @click="handleM3Answer(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-bold smooth-transition">כן, בוצע</button>
+                        <button @click="handleM3Answer(false)" class="bg-medical-red hover:bg-red-700 text-white px-6 py-2 rounded-xl font-bold smooth-transition">לא / לא בטוח</button>
+                    </div>
+
+                    <div v-if="m3StopState" class="bg-red-100 border border-red-300 text-red-800 p-4 rounded-xl text-right animate-pulse">
+                        <h4 class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation left-1"></i> התרעת בטיחות אדומה - עצרי מיד!</h4>
+                        <p class="text-sm">על פי נוהל משרד הבריאות, חל איסור מוחלט להתקדם ללא השלמת שלב זה תקין במלואו. בצעי את הנדרש ודווחי במידת הצורך.</p>
+                        <button @click="resetM3" class="mt-3 bg-red-800 text-white px-3 py-1 text-xs font-bold rounded-md">נסה שוב</button>
+                    </div>
+
+                    <div v-if="m3SuccessState" class="bg-emerald-100 border border-emerald-300 text-emerald-800 p-4 rounded-xl text-right">
+                        <h4 class="font-bold mb-1"><i class="fa-solid fa-circle-check left-1"></i> תהליך מאושר ומאובטח!</h4>
+                        <p class="text-sm">השלמת את אלגוריתם הבדיקה בהצלחה יתרה. ניתן לחבר את מנת הדם בבטחה תחת ניטור צמוד.</p>
+                        <button @click="resetM3" class="mt-3 bg-emerald-800 text-white px-3 py-1 text-xs font-bold rounded-md">הפעל מחדש</button>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 4" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 4: משחק אינטראקטיבי – הצלבת נתוני זיהוי כפול</h2>
+                <p class="text-slate-500 text-sm mb-6">במלר"ד הדינמי חובה להצליב 3 מקורות מידע: ידון המטופל, טופס הנפקה משקית הדם, וטופס ההזמנה מבנק הדם.</p>
+                
+                <div class="bg-slate-50 p-4 rounded-xl mb-6">
+                    <span class="text-xs bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold mb-2 inline-block">משימת בדיקה קלינית:</span>
+                    <p class="text-sm font-semibold">עלייך להשוות את נתוני המטופל במיטה מס' 4 מול המנה שקיבלת כעת מהסניטר. האם יש התאמה מלאה?</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                        <div class="font-bold text-sm text-medical-blue border-b pb-1 mb-2"><i class="fa-solid fa-id-card-clip"></i> 1. ידון המטופל (על היד)</div>
+                        <p class="text-xs">שם: <b>ישראל ישראלי</b></p>
+                        <p class="text-xs">ת.ז: <b>012345678</b></p>
+                        <p class="text-xs">סוג דם: <b class="text-medical-red">A+</b></p>
+                        <p class="text-xs">מספר מנה צפוי: <b>994821</b></p>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                        <div class="font-bold text-sm text-amber-800 border-b pb-1 mb-2"><i class="fa-solid fa-file-medical"></i> 2. טופס הנפקה מבנק הדם</div>
+                        <p class="text-xs">שם מיועד: <b>ישראל ישראלי</b></p>
+                        <p class="text-xs">ת.ז מיועד: <b>012345678</b></p>
+                        <p class="text-xs">סוג דם מנה: <b class="text-medical-red">A+</b></p>
+                        <p class="text-xs">מספר מנה: <b>994821</b></p>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                        <div class="font-bold text-sm text-red-800 border-b pb-1 mb-2"><i class="fa-solid fa-droplet"></i> 3. המדבקה שעל שקית הדם</div>
+                        <p class="text-xs">סוג דם בשקית: <b class="text-medical-red">B+ (אזהרה!)</b></p>
+                        <p class="text-xs">מספר מנה פיזי: <b>994821</b></p>
+                        <p class="text-xs">תוקף: <b>תקין</b></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-4">
+                    <h4 class="font-bold text-md">מהי ההחלטה הסיעודית הנכונה ברגע זה?</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <button @click="triggerM4Result(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm smooth-transition">הנתונים תואמים, מחברת את העירוי</button>
+                        <button @click="triggerM4Result(true)" class="bg-medical-red hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm smooth-transition">עצרי מיד! יש אי-התאמה קריטית בסוג הדם</button>
+                    </div>
+
+                    <div v-if="m4AlertVisible" class="bg-red-100 border-2 border-medical-red text-red-900 rounded-xl p-5 w-full text-center mt-4 animate-bounce">
+                        <h3 class="text-xl font-bold text-medical-red mb-2"><i class="fa-solid fa-ban"></i> ❌ עצרי מיד! ❌</h3>
+                        <p class="font-semibold text-sm">נתגלתה חריגה חמורה בין המדבקה בשקית לבין ידון המטופל וטופס ההנפקה!</p>
+                        <div class="text-xs text-right bg-white/80 p-3 rounded-lg my-2 inline-block space-y-1 mx-auto">
+                            <p class="font-bold text-medical-red"><i class="fa-solid fa-circle-xmark"></i> אין לחבר את המנה בשום אופן!</p>
+                            <p class="font-bold text-slate-800"><i class="fa-solid fa-phone"></i> יש ליצור קשר מיידי עם בנק הדם לבירור אי התאמה.</p>
+                        </div>
+                        <p class="text-xs text-slate-500 block mt-1">כל הכבוד על העירנות הקלינית - הצלת חיים!</p>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 5" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 5: ניטור המטופל וגרף מדדים קליניים</h2>
+                <p class="text-slate-500 text-sm mb-4">נוהל ניטור מחייב לקיחת מדדים מלאים ב-3 נקודות זמן קריטיות.</p>
+                
+                <div class="grid grid-cols-3 gap-2 mb-4 text-center text-xs font-bold">
+                    <div class="bg-emerald-50 text-emerald-800 p-2 rounded border border-emerald-200">✓ לפני תחילת העירוי</div>
+                    <div class="bg-amber-50 text-amber-800 p-2 rounded border border-amber-200 animate-pulse">✓ לאחר 15 דקות ראשונות</div>
+                    <div class="bg-blue-50 text-blue-800 p-2 rounded border border-blue-200">✓ בסיום המנה</div>
+                </div>
+
+                <div class="bg-slate-900 text-white p-4 rounded-xl flex justify-between items-center mb-6">
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-300">טיימר השגחה אינטנסיבית (15 דקות ראשונות)</h4>
+                        <p class="text-xs text-slate-400">אחות חייבת לשהות לצד מיטת המטופל בקצב טפטוף איטי</p>
+                    </div>
+                    <div class="text-2xl font-mono font-bold text-amber-400 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+                        {{ m5TimerFormatted }}
+                    </div>
+                    <button @click="toggleM5Timer" class="text-xs bg-medical-blue hover:bg-blue-600 px-3 py-2 rounded font-bold smooth-transition">
+                        {{ m5TimerRunning ? 'השהה' : 'הפעל טיימר' }}
+                    </button>
+                </div>
+
+                <h4 class="font-bold text-md mb-2">לוח מדדי חובה סיעודיים:</h4>
+                <div class="grid grid-cols-5 gap-2 text-center mb-4">
+                    <div class="bg-slate-50 p-2 rounded border"><p class="text-xs text-slate-500">לחץ דם</p><p class="font-bold text-sm text-medical-blue">120/80</p></div>
+                    <div class="bg-slate-50 p-2 rounded border"><p class="text-xs text-slate-500">דופק</p><p class="font-bold text-sm text-emerald-600">74 bpm</p></div>
+                    <div class="bg-slate-50 p-2 rounded border"><p class="text-xs text-slate-500">נשימות</p><p class="font-bold text-sm">16 / min</p></div>
+                    <div class="bg-slate-50 p-2 rounded border"><p class="text-xs text-slate-500">חום גוף</p><p class="font-bold text-sm text-medical-red">36.7 °C</p></div>
+                    <div class="bg-slate-50 p-2 rounded border"><p class="text-xs text-slate-500">סטורציה</p><p class="font-bold text-sm text-blue-600">99%</p></div>
+                </div>
+                
+                <p class="text-xs bg-blue-50 p-2 text-slate-600 rounded border border-blue-200"><i class="fa-solid fa-info-circle"></i> במערכת האמיתית, נתונים אלו מוזרמים ישירות מהמוניטור שליד המיטה לתוך גיליון האחות הממוחשב (Chameleon/Metavision) ליצירת טבלת מגמות אלקטרונית.</p>
+            </section>
+
+            <section v-if="currentModule === 6" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 6: בנק סימולציות קליניות במלר"ד</h2>
+                <p class="text-slate-500 text-sm mb-6">תרגול מקרי קצה קיצוניים המתרחשים במיון יום-יום. בחרי סימולציה ובחני את התגובה שלך.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-6">
+                    <button v-for="sim in m6Simulations" :key="sim.id" @click="m6ActiveId = sim.id; m6SelectedAns = null; m6ShowFeedback = false;" :class="m6ActiveId === sim.id ? 'bg-medical-red text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="p-2 text-xs font-bold rounded-lg smooth-transition">
+                        סימולציה {{ sim.id }}
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 animate-fadeIn" v-if="activeSim">
+                    <span class="text-xs font-bold text-medical-blue block mb-1">תרחיש קליני מורכב:</span>
+                    <h3 class="font-bold text-lg mb-3 text-slate-800">{{ activeSim.title }}</h3>
+                    <p class="text-sm bg-white p-3 rounded-lg shadow-inner text-slate-700 border border-slate-100 mb-4 whitespace-pre-line">{{ activeSim.scenario }}</p>
+                    
+                    <h4 class="font-bold text-sm text-slate-600 mb-2">מהו הצעד הסיעודי המיידי הנכון ביותר?</h4>
+                    <div class="space-y-2">
+                        <label v-for="(opt, idx) in activeSim.options" :key="idx" class="flex items-start gap-3 p-3 rounded-lg border bg-white hover:bg-slate-50 cursor-pointer smooth-transition">
+                            <input type="radio" :name="'sim-'+activeSim.id" :value="idx" v-model="m6SelectedAns" class="mt-1">
+                            <span class="text-sm">{{ opt }}</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-4 flex gap-2">
+                        <button @click="m6ShowFeedback = true" :disabled="m6SelectedAns === null" class="bg-medical-blue text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50 smooth-transition">בדוק תשובה</button>
+                    </div>
+
+                    <div v-if="m6ShowFeedback" class="mt-4 p-4 rounded-xl text-sm" :class="m6SelectedAns === activeSim.correct ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-red-100 text-red-900 border border-red-300'">
+                        <p v-if="m6SelectedAns === activeSim.correct" class="font-bold"><i class="fa-solid fa-circle-check"></i> נכון מאוד! עבודה מצוינת.</p>
+                        <p v-else class="font-bold"><i class="fa-solid fa-circle-xmark"></i> תשובה שגויה קלינית.</p>
+                        <p class="text-xs mt-1 leading-relaxed">{{ activeSim.rationale }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 7" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 7: פודקאסט – שומעים בטיחות במלר"ד</h2>
+                <p class="text-slate-500 text-sm mb-6">מיקרו-למידה בהאזנה: שיחה קולחת בין מדריכה קלינית לאחות חדשה על טעויות נפוצות במעגל חלוקת הדם.</p>
+                
+                <div class="bg-slate-900 text-white p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-medical-red rounded-full flex items-center justify-center text-xl shadow-md text-white animate-pulse">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-amber-400">פרק 3: "דילמות דם בחדר הלם"</h3>
+                            <p class="text-xs text-slate-300">אורך: 12 דקות | משתתפות: רונית (מדריכה) ושירן (אחות חדשה)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button @click="m7Playing = !m7Playing" class="bg-white text-slate-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 smooth-transition">
+                            <i :class="m7Playing ? 'fa-pause' : 'fa-play'" class="fa-solid"></i> {{ m7Playing ? 'השהה פודקאסט' : 'נגן קובץ שמע' }}
+                        </button>
+                        <button class="bg-slate-800 text-slate-200 border border-slate-700 font-bold px-3 py-2 rounded-xl text-xs hover:bg-slate-700 smooth-transition"><i class="fa-solid fa-download"></i> הורדת PDF</button>
+                    </div>
+                </div>
+
+                <div class="mt-6 border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-100 p-3 font-bold text-xs text-slate-600 border-b flex justify-between">
+                        <span>תמלול שיחה מובנה מתוך הפרק</span>
+                        <span class="text-medical-blue"><i class="fa-solid fa-file-text"></i></span>
+                    </div>
+                    <div class="p-4 text-xs space-y-3 max-h-60 overflow-y-auto bg-slate-50/50">
+                        <p><b>רונית (מדריכה קלינית):</b> "...שירן, המון אחיות חדשות חושבות שבגלל שהחולה בחדר הלם ומדמם, מותר לוותר על זיהוי כפול ליד המיטה. זו הטעות הכי פטאלית שאפשר לעשות..."</p>
+                        <p><b>שירן (אחות חדשה):</b> "אבל רונית, אם המצב קריטי והרופא צועק שהוא צריך מנות בדחיפות?"</p>
+                        <p><b>רונית:</b> "גם בחירום קיצוני, יש נוהל ייעודי שנקרא 'מנות דם ללא הצלבה מסוג O neg'. הזיהוי הכפול עדיין נעשה מול שני אנשי צוות, פשוט ללא טופס הצלבה קלאסי. בטיחות המטופל לעולם אינה ניתנת לפשרה."</p>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 8" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 8: דפי בקרה וטפסי אקרדיטציה דיגיטליים</h2>
+                <p class="text-slate-500 text-sm mb-6">סמני את תיבות הסימון הדיגיטליות במהלך משמרת אמת במלר"ד לניטור קפדני.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-sm text-medical-blue border-b pb-1 mb-2 flex justify-between"><span>1. Checklist לפני העירוי</span><i class="fa-solid fa-clipboard-check"></i></h4>
+                        <div class="space-y-2 text-xs">
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> קיימת הוראת רופא חתומה במחשב</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> טופס הסכמה מדעת חתום כחוק</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> בוצע זיהוי כפול ליד המיטה (2 אחיות)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> נלקחו מדדים בסיסיים מלאים</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> וריד פתוח ותקין (G18/G20 מומלץ)</label>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-sm text-amber-700 border-b pb-1 mb-2 flex justify-between"><span>2. Checklist במהלך העירוי</span><i class="fa-solid fa-spinner"></i></h4>
+                        <div class="space-y-2 text-xs">
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> נוכחות אחות צמודה ב-15 דק' ראשונות</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> קצב מתן איטי בתחילת העירוי</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> ניטור מדדים חוזר בתום רבע שעה</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> תיעוד נקודתי בגיליון הסיעודי</label>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-sm text-emerald-700 border-b pb-1 mb-2 flex justify-between"><span>3. Checklist בסיום העירוי</span><i class="fa-solid fa-circle-check"></i></h4>
+                        <div class="space-y-2 text-xs">
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> לקיחת מדדים מסכמים מלאים</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> ניתוק בטוח והשלכת השקית לפי נוהל זיהום</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> תיעוד שעת סיום מדויקת וחתימה</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center">
+                    <button @click="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg smooth-transition"><i class="fa-solid fa-print ml-1"></i> הדפסת דפי בקרה פיזיים למחלקה</button>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 9" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 9: חדר בריחה קליני וירטואלי 🎯</h2>
+                <p class="text-slate-500 text-sm mb-4">משימה: "מצאי את הטעות הקריטית לפני חיבור הדם". עלייך לעבור 5 תחנות מיון שונות ולצבור ניקוד.</p>
+                
+                <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white p-6 rounded-2xl relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-widest"><i class="fa-solid fa-key"></i> תחנה {{ m9Station }} מתוך 5</span>
+                        <span class="bg-medical-red text-white text-xs font-bold px-3 py-1 rounded-full">ניקוד מצטבר: {{ m9Score }}</span>
+                    </div>
+
+                    <div v-if="m9Station <= 5" class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-100">{{ m9Stations[m9Station-1].title }}</h3>
+                        <p class="text-sm bg-slate-800/80 p-4 rounded-xl border border-slate-700 text-slate-200 leading-relaxed">{{ m9Stations[m9Station-1].desc }}</p>
+                        
+                        <div class="grid grid-cols-1 gap-2 pt-2">
+                            <button v-for="(ans, index) in m9Stations[m9Station-1].answers" :key="index" @click="submitM9Answer(index)" class="bg-slate-800 hover:bg-blue-900 text-right p-3 rounded-xl text-xs border border-slate-700 smooth-transition">
+                                {{ ans }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-else class="text-center space-y-4 py-6">
+                        <i class="fa-solid fa-trophy text-5xl text-amber-400 animate-bounce"></i>
+                        <h3 class="text-2xl font-bold text-white">מזל טוב! ברחת מחדר הבריחה!</h3>
+                        <p class="text-sm text-slate-300 max-w-md mx-auto">הצלחת לזהות את כל חמש טעויות הבטיחות הקריטיות במלר"ד ומנעת אסונות טיפוליים חמורים במחלקה.</p>
+                        <p class="text-lg font-bold text-emerald-400">ניקוד סופי מנצח: {{ m9Score }} נקודות</p>
+                        <button @click="resetM9" class="bg-medical-red text-white text-xs font-bold px-4 py-2 rounded-lg">שחק שוב</button>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="currentModule === 10" class="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-medical-blue mb-2">מודול 10: מבחן מסכם ומורכב – הסמכת מתן דם</h2>
+                <p class="text-slate-500 text-sm mb-6">המבחן כולל שאלות מורכבות בכל קטגוריות הנוהל (זיהוי, הסכמה, ניטור ותגובות חריגות). מעבר בציון 80 ומעלה מקנה תעודת סיום חתומה.</p>
+                
+                <div v-if="!m10ExamSubmitted" class="space-y-6">
+                    <div v-for="(q, index) in m10Questions" :key="q.id" class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-xs font-bold text-medical-blue">שאלה {{ index + 1 }} מתוך {{ m10Questions.length }}</span>
+                            <span class="text-xs text-slate-400 font-semibold">{{ q.cat }}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800 mb-3">{{ q.text }}</h4>
+                        <div class="space-y-2">
+                            <label v-for="(opt, oIdx) in q.options" :key="oIdx" class="flex items-center gap-3 p-2 bg-white rounded-lg border text-xs cursor-pointer hover:bg-slate-100 smooth-transition">
+                                <input type="radio" :name="'exam-q-'+q.id" :value="oIdx" v-model="m10Answers[index]">
+                                <span>{{ opt }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="text-center pt-4">
+                        <button @click="submitFinalExam" class="bg-medical-red hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl shadow-md smooth-transition">הגש מבחן מסכם לקבלת ציון</button>
+                    </div>
+                </div>
+
+                <div v-else class="text-center space-y-4 py-6 bg-slate-50 rounded-2xl p-6 border">
+                    <h3 class="text-2xl font-bold text-medical-blue">תוצאות המבחן המסכם</h3>
+                    <div class="w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold mx-auto shadow-md" :class="m10Score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'">
+                        {{ m10Score }}%
+                    </div>
+                    <p class="text-sm text-slate-600 max-w-sm mx-auto">
+                        {{ m10Score >= 80 ? 'ברכותינו! עברת את המבחן המסכם בהצלחה רבה והפגנת שליטה מוחלטת בנהלי הבטיחות הקליניים.' : 'לצערנו ציון המעבר הינו 80%. אנו ממליצים לעבור שוב על מודולי הלמידה והסימולציות ולגשת פעם נוספת.' }}
+                    </p>
+                    
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button v-if="m10Score >= 80" @click="showCertificateView = true" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2 rounded-xl text-sm smooth-transition">הפק תעודת הסמכה חתומה 🏆</button>
+                        <button @click="resetExam" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-sm smooth-transition">ניסיון חוזר במבחן</button>
+                    </div>
+                </div>
+            </section>
+
+            <div v-if="showCertificateView" class="mt-6 border-4 border-double border-amber-500 p-8 rounded-2xl bg-amber-50/40 text-center space-y-4 max-w-xl mx-auto shadow-lg animate-fadeIn">
+                <p class="text-xs uppercase tracking-widest text-amber-700 font-bold">תעודת הסמכה וסיום קורס קליני</p>
+                <h3 class="text-3xl font-serif font-bold text-slate-950">כתב הסמכה בסיעוד</h3>
+                <p class="text-sm text-slate-600">זאת לתעודה כי האחות/סטודנט המצטיין:</p>
+                <p class="text-2xl font-bold text-medical-blue underline underline-offset-4 decoration-medical-red">{{ userName }}</p>
+                <p class="text-xs text-slate-700 max-w-md mx-auto leading-relaxed">השלימה בהצלחה את כל מודולי הלמידה, משחקי הסימולציה והמבחן המקיף בנושא: <br><b class="text-sm text-slate-900">"מתן דם ומרכיביו במלר"ד – הדרכה קלינית לאחיות"</b></p>
+                <div class="grid grid-cols-3 gap-2 pt-4 border-t border-amber-200 text-xs text-slate-500">
+                    <div>ציון סופי: <b class="text-slate-800 block text-sm">{{ m10Score }}%</b></div>
+                    <div>תאריך הסמכה: <b class="text-slate-800 block text-sm">11/06/2026</b></div>
+                    <div>חתימת מדריכה: <b class="text-slate-800 block text-xs font-serif mt-1">רונית כהן, קלינית מלר"ד</b></div>
+                </div>
+                <button @click="window.print()" class="bg-amber-600 text-white text-xs px-3 py-1 rounded mt-2 block mx-auto"><i class="fa-solid fa-print"></i> הדפסת תעודה חגיגית</button>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="hidden print-only p-10 text-right" dir="rtl">
+        <h1 class="text-3xl font-bold text-center mb-6">דוח בקרה וריענון נוהל מתן דם - מחלקת מלר"ד</h1>
+        <hr class="mb-4">
+        <p class="mb-2"><b>שם המוסמך/ת:</b> {{ userName }}</p>
+        <p class="mb-2"><b>סטטוס ביצוע קורס דיגיטלי:</b> 100% הושלם בהצלחה אל מול בקרה</p>
+        <p class="mb-2"><b>ציון מבחן הסמכה סופי:</b> {{ m10Score }}%</p>
+        <br>
+        <h3 class="text-xl font-bold mb-2">חתימת צוות הדרכה ואיכות:</h3>
+        <div class="w-48 h-12 border-b border-slate-400"></div>
+        <p class="text-xs text-slate-400 mt-2">הופק אוטומטית באמצעות מערכת הלמידה המרכזית 2026.</p>
+    </div>
+
+    <footer class="bg-slate-800 text-slate-400 text-center py-4 text-xs mt-12 border-t border-slate-700 no-print">
+        <p>© 2026 כל הזכויות שמורות למחלקת הדרכה וניהול סיעוד, מרכז רפואי מלר"ד. מותאם לתקני הנגישות WCAG AA ולדרישות האקרדיטציה JCI.</p>
+    </footer>
+
+</div>
+
+<script>
+    const { createApp, ref, computed, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const userName = ref('צוות סיעוד מלר"ד');
+            const currentModule = ref('home');
+            const completedModules = ref([]);
+            
+            // Module 1 Data
+            const m1ActiveTab = ref(0);
+            const m1Tabs = ref([
+                { title: 'מטרות הנוהל', content: 'הגדרת שיטה אחידה ובטוחה להזמנה, קבלה, ניפוק ועירוי דם ומרכיביו במערך הרפואה הדחופה.\nמניעת טעויות אנוש והבטחת שרשרת בטיחות מלאה.' },
+                { title: 'בטיחות המטופל', content: 'הוראה רפואית ברורה במחשב חובה.\nבדיקת תוקף המנה, שלמות השקית ואינדיקציה קלינית ברורה טרם ביצוע הפעולה הפולשנית.' },
+                { title: 'זיהוי נכון', content: 'תהליך הזיהוי הכפול יתבצע ליד מיטת המטופל על ידי שני אנשי צוות מוסמכים (לפחות אחות אחת מוסמכת).\nזיהוי אקטיבי מול המטופל: שם מלא, מספר תעודת זהות ומספר ידון.' },
+                { title: 'מניעת טעויות', content: 'אין להסתמך על זיכרון או מספר מיטה בלבד (מיטות במיון משתנות בקצב מהיר).\nאם יש אי התאמה של אות אחת או ספרה אחת - אין להתחיל בעירוי ויש להחזיר המנה לבנק הדם.' },
+                { title: 'ניטור תגובות', content: 'חובת ניטור צמוד ב-15 הדקות הראשונות (קצב איטי של 20-30 טיפות לדקה).\nזיהוי מוקדם של סימני הלם אנפילקטי, המוליזה חריפה או תגובה פברילית.' }
+            ]);
+            const m1Roles = ref([
+                { name: 'רופא/ה', icon: 'fa-user-doctor', resps: ['בדיקת התוויות קליניות', 'חתימה על טופס הסכמה מדעת', 'רישום הוראה אלקטרונית ברורה כולל כמות וקצב'] },
+                { name: 'אחות במלר"ד', icon: 'fa-user-nurse', resps: ['ביצוע זיהוי כפול אקטיבי ליד המיטה', 'לקיחת מדדים ובדיקת וריד פתוח', 'ניהול וניטור העירוי ותיעוד בגיליון'] },
+                { name: 'בנק הדם', icon: 'fa-house-medical-biomedical', resps: ['הצלבת סוג דם וסקר נוגדנים', 'הנפקת מנות תקינות ומדבקות ברקוד תואמות', 'ניהול מלאי מנות חירום O-neg'] },
+                { name: 'סניטר/ית המיון', icon: 'fa-truck-medical', resps: ['שינוע המנה בצורה מאובטחת בצידנית ייעודית בלבד', 'מסירה ישירה לידי האחות המטפלת', 'איסור מוחלט על השארת המנה ללא השגחה'] }
+            ]);
+            const m1SelectedRole = ref(m1Roles.value[1]);
+
+            // Module 2 Timeline Data
+            const m2Steps = ref([
+                { title: 'הוראת רופא חתומה', desc: 'הרופא מזין הוראה ממוחשבת מוגדרת היטב הכוללת סוג רכיב ומספר מנות.' },
+                { title: 'הסכמה מדעת', desc: 'החתמת המטופל על טופס הסכמה לאחר הסבר סיכונים. בחירום - אישור 3 רופאים.' },
+                { title: 'קבלת הדם מהשינוע', desc: 'וידוא קבלת מנה בצידנית מבוקרת טמפרטורה, רישום שעת הגעה מדויקת למלר"ד.' },
+                { title: 'זיהוי כפול אקטיבי', desc: 'שני אנשי צוות מוודאים התאמה מוחלטת מול ידון המטופל ומדבקות השקית.' },
+                { title: 'מדדים בסיסיים', desc: 'לקיחת לחץ דם, דופק, חום, נשימות וסטורציה דקה לפני החיבור הפיזי.' },
+                { title: 'חיבור העירוי', desc: 'שימוש בסט עירוי דם ייעודי עם פילטר. התחלה בקצב איטי מאוד ומבוקר.' },
+                { title: 'השגחה צמודה 15 דקות', desc: 'פרק הזמן המסוכן ביותר. האחות נשארת ליד המיטה לשלילת תגובה המוליטית חריפה.' },
+                { title: 'תיעוד וניטור המשכי', desc: 'רישום מדדים חוזרים, מעקב קצב זרימה כל חצי שעה עד לסיום המנה.' },
+                { title: 'סיום עירוי בטוח', desc: 'סגירת העירוי, מדדים מסכמים והשלכת השקית לתוך פח זיהום ביולוגי מוגדר.' }
+            ]);
+
+            // Module 3 Algorithm Logic
+            const m3Step = ref(1);
+            const m3StopState = ref(false);
+            const m3SuccessState = ref(false);
+            const m3Questions = ref([
+                { q: 'האם קיימת הוראת רופא חתומה ומאושרת במערכת הקלינית?' },
+                { q: 'האם קיים טופס הסכמה מדעת חתום על ידי המטופל והרופא?' },
+                { q: 'האם בוצע תהליך זיהוי כפול אקטיבי על ידי שני אנשי צוות מוסמכים ליד המיטה?' }
+            ]);
+            const handleM3Answer = (ans) => {
+                if (!ans) {
+                    m3StopState.value = true;
+                } else {
+                    if (m3Step.value < m3Questions.value.length) {
+                        m3Step.value++;
+                    } else {
+                        m3SuccessState.value = true;
+                    }
+                }
+            };
+            const resetM3 = () => {
+                m3Step.value = 1;
+                m3StopState.value = false;
+                m3SuccessState.value = false;
+            };
+
+            // Module 4 Interactive Game State
+            const m4AlertVisible = ref(false);
+            const triggerM4Result = (isDeviationSelected) => {
+                if(isDeviationSelected) {
+                    m4AlertVisible.value = true;
+                } else {
+                    alert('שגיאה קלינית חמורה! חיבור המנה הזו היה גורם לתגובת הצלבה קטלנית אצל המטופל. בדקי שוב את סוג הדם בשקית!');
+                    m4AlertVisible.value = false;
+                }
+            };
+
+            // Module 5 Live Monitoring Timer Simulation
+            const m5TimerSeconds = ref(900); // 15 mins
+            const m5TimerRunning = ref(false);
+            let m5Interval = null;
+            const m5TimerFormatted = computed(() => {
+                const m = Math.floor(m5TimerSeconds.value / 60);
+                const s = m5TimerSeconds.value % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            });
+            const toggleM5Timer = () => {
+                if (m5TimerRunning.value) {
+                    clearInterval(m5Interval);
+                } else {
+                    m5Interval = setInterval(() => {
+                        if (m5TimerSeconds.value > 0) m5TimerSeconds.value--;
+                        else clearInterval(m5Interval);
+                    }, 1000);
+                }
+                m5TimerRunning.value = !m5TimerRunning.value;
+            };
+
+            // Module 6 Database (10 High-Fidelity Clinical Simulations)
+            const m6ActiveId = ref(1);
+            const m6SelectedAns = ref(null);
+            const m6ShowFeedback = ref(false);
+            const m6Simulations = ref([
+                { id: 1, title: 'הוראה דחופה מול חוסר הסכמה', scenario: 'מטופל מגיע עם המוגלובין 6.8, בהכרה מלאה. הרופא מזמין 2 מנות דם בדחיפות. מה תעשי תחילה?', options: ['לחבר את הדם מיד', 'לבדוק קיום טופס הסכמה מדעת חתום', 'להזמין סניטר לשינוע'], correct: 1, rationale: 'חובה לוודא הסכמה מדעת של המטופל טרם ביצוע פעולה לא דחופת חיים מיידית כל עוד המטופל בהכרה מלאה.' },
+                { id: 2, title: 'חום וצמרמורת
